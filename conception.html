@@ -56,6 +56,11 @@ try{
     <hr>
     <button id="bExportPiece">Exporter en STEP (.stp)</button>
     <button id="bExportAntenne" title="STEP dont les corps s'appellent « ANTENNE … » : WEB_ANTENNA les met en métal et pose l'origine de la pièce (le point de soudure, Z vers le haut) sur le port">Exporter pour WEB_ANTENNA (antenne, .stp)</button>
+    <hr>
+    <button id="bEnvCao" title="Ouvre l'éditeur PCB de WEB_CAO dans un nouvel onglet : la plus grande face plane de la pièce y devient le contour de la carte (découpes et trous ronds compris)">Envoyer vers WEB_CAO (contour de carte)</button>
+    <button id="bEnvAntennePiece" title="Ouvre WEB_ANTENNA dans un nouvel onglet : la pièce y est importée à l'étape « Autour » (boîtier, pile…), sa matière à choisir">Envoyer vers WEB_ANTENNA (pièce, boîtier)</button>
+    <button id="bEnvAntenne" title="Ouvre WEB_ANTENNA dans un nouvel onglet : la pièce y devient l'antenne, en métal, son origine (point de soudure, Z vers le haut) posée sur le port">Envoyer vers WEB_ANTENNA (antenne)</button>
+    <hr>
     <button id="bExport3mf">Exporter en 3MF (impression 3D)</button>
     <button id="bExportObj">Exporter en OBJ</button>
     <button id="bExportVueDxf">Exporter la vue en DXF (arêtes vues et cachées)</button>
@@ -744,6 +749,7 @@ try{
 <input type="file" id="fichier" accept=".json,.stp,.step,.dxf,.svg,.csv,.stl,.obj,.3mf,.png,.jpg,.jpeg,.webp" hidden>
 
 <script src="js/pilote.js"></script>
+<script src="js/transfert.js"></script>
 <script type="module" src="js/c6-conception.js"></script>
 </body>
 </html>

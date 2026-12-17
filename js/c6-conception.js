@@ -393,6 +393,9 @@ class Conception {
     $("bExportPiece").onclick = () => this.exporter("step");
     $("bExportStl").onclick = () => this.exporter("stl");
     $("bExportAntenne").onclick = () => this.exporter("step", true);
+    $("bEnvCao").onclick = () => this.envoyerVers("pcb", false);
+    $("bEnvAntennePiece").onclick = () => this.envoyerVers("antenna", false);
+    $("bEnvAntenne").onclick = () => this.envoyerVers("antenna", true);
     $("bValiderOperation").onclick = () => this.validerOperation();
     $("bAnnulerOperation").onclick = $("bFermerOperation").onclick = () => this.annulerOperation();
 
@@ -2536,6 +2539,14 @@ class Conception {
     return sortie;
   }
 
+  /** La pièce en STEP vers un autre outil de WEB·SUITE (js/transfert.js) : WEB_CAO en tire le contour
+      de la carte (sa plus grande face plane), WEB_ANTENNA l'importe en pièce à l'étape « Autour »,
+      en métal d'antenne avec `antenne`. */
+  envoyerVers(cible, antenne){
+    window.WebSuiteTransfert.envoyer(cible, () => this.exporter("step", antenne, true)
+      .then(f => f && { ...f, type:"model/step", role:antenne ? "antenne" : "piece" }), avertir);
+  }
+
   async ouvrirProjet(chemin){
     const r = await fetch("projets/" + chemin.split("/").map(encodeURIComponent).join("/"), { cache:"no-store" });
     if(!r.ok) throw new Error(`${chemin} : ${r.status}`);
@@ -2545,14 +2556,17 @@ class Conception {
   /** `antenne` : l'export « pour WEB_ANTENNA ». Chaque corps s'y appelle « ANTENNE … » : WEB_ANTENNA le
       reconnaît à ce nom, le met en métal et pose l'origine de la pièce — le point de soudure, Z vers
       le haut — sur le port. */
-  async exporter(format, antenne = false){
+  /** `rendre` : le fichier est rendu ({nom, contenu}) au lieu d'être téléchargé (envoyerVers). */
+  async exporter(format, antenne = false, rendre = false){
     const noms = [];
     this.vue.modele.traverse(o => { if(o.userData.estPiece && o.visible && !CORPS.get(o)?.reference) noms.push(o.name); });
-    if(!noms.length){ avertir("Aucun corps visible à exporter (les références STEP ne sont pas exportées)."); return; }
+    if(!noms.length){ avertir("Aucun corps visible à exporter (les références STEP ne sont pas exportées)."); return null; }
     this.ui.attendre(true, `Export ${format.toUpperCase()}…`, "Le noyau écrit la géométrie exacte.");
     try{
       const r = await this.envoyer({ type:"exporter", doc:this.docPourNoyau(), format, corps:noms, prefixe:antenne ? "ANTENNE " : "" });
-      telechargerFichier(await r.blob.arrayBuffer(), `${nomProjet(this.doc.nom)}${antenne ? ".antenne" : ""}.${format === "stl" ? "stl" : "stp"}`);
+      const nom = `${nomProjet(this.doc.nom)}${antenne ? ".antenne" : ""}.${format === "stl" ? "stl" : "stp"}`, contenu = await r.blob.arrayBuffer();
+      if(rendre) return { nom, contenu };
+      telechargerFichier(contenu, nom);
       if(antenne) avertir("Antenne exportée. Dans WEB_ANTENNA : posez le port sur la pastille, puis importez ce fichier à l'étape « Autour » — "
         + "l'origine de la pièce (0 ; 0 ; 0, Z vers le haut) est posée sur le port, sur le cuivre.");
     }catch(e){
@@ -2749,6 +2763,16 @@ async function demarrer(){
   ui.attendre(false);
   conception.afficherProprietes(null);
   vue.invalider();
+
+  /* Envoyé par un autre outil de WEB·SUITE (js/transfert.js) : le STEP d'une carte, inséré en
+     référence pour dessiner le boîtier autour, ou une esquisse DXF. Dans une pièce neuve si
+     l'onglet en cours a déjà du travail : rien n'est perdu. */
+  window.WebSuiteTransfert?.recevoir(async (f) => {
+    if(conception.doc.operations.length || conception.modifie)
+      await conception.ouvrirOnglet({ ...conception.docVide(), nom:f.name.replace(/\.[^.]*$/, "") }, null, false);
+    $("accueil").hidden = true;
+    await conception.ouvrirFichiers([f]);
+  });
 }
 
 demarrer().catch((e) => {
