@@ -615,6 +615,8 @@ export class Interface {
     $("bAnnulerExport")?.addEventListener("click", () => dlg.close());
     $("bValiderExport")?.addEventListener("click", () => this.executerExportPiece());
     $("bRangerPiece")?.addEventListener("click", () => this.rangerPieceExport());
+    $("bEnvCaoPiece")?.addEventListener("click", () => this.envoyerVers("pcb"));
+    $("bEnvAntennePiece")?.addEventListener("click", () => this.envoyerVers("antenna"));
   }
 
   ouvrirModalExport(piecePreselectionnee = null){
@@ -821,6 +823,47 @@ export class Interface {
     }
   }
 
+  /** Le STEP des pièces cochées : une pièce seule en repère local, sinon l'assemblage filtré du
+      fichier d'où elles viennent. Partagé par l'export et l'envoi vers un autre outil. */
+  stepDesPieces(piecesCibles, repere){
+    const fichierDe = (o) => { while(o.parent && o.parent !== this.vue.modele) o = o.parent; return o; };
+    const fichiers = new Set(piecesCibles.map(fichierDe));
+    let contenuSortie = "", noteExport = "";
+
+    if(piecesCibles.length === 1 && repere === "local"){
+      contenuSortie = extraireStepPiece(piecesCibles[0], this.vue.modele);
+    }else{
+      if(fichiers.size > 1)
+        throw new Error("Les pièces viennent de plusieurs fichiers : un STEP ne se tire que d'un seul fichier à la fois (masquez les autres, ou exportez en GLB).");
+      const fichier = [...fichiers][0];
+      if(!fichier.userData.stepTexte) throw new Error("Le texte source STEP n'est pas disponible pour ce fichier.");
+      /* Les pièces affichées suivent l'ordre des occurrences du STEP : on garde les exemplaires
+         visibles, pas tous ceux du même nom. Si l'ordre ne concorde pas (noms différents), repli sur les noms. */
+      const ex = new StepExtractor(fichier.userData.stepTexte), feuilles = ex.feuilles(), pieces = [];
+      fichier.traverse(o => { if(o.isMesh && o.userData.estPiece) pieces.push(o); });
+      const memeOrdre = feuilles.length === pieces.length && feuilles.every((f, i) => !f.nom || f.nom === pieces[i].name);
+      contenuSortie = ex.exportAssemblageFiltre(memeOrdre
+        ? { feuilles:new Set(piecesCibles.map(p => pieces.indexOf(p))) }
+        : piecesCibles.map(p => p.name));
+      if(ex.enTrop > 0) noteExport = ` ${ex.enTrop} pièce${ex.enTrop > 1 ? "s" : ""} masquée${ex.enTrop > 1 ? "s" : ""} incluse${ex.enTrop > 1 ? "s" : ""} : ` +
+        "elles appartiennent à un sous-ensemble répété dont un autre exemplaire est visible (le STEP ne les sépare pas).";
+      else if(!memeOrdre) noteExport = " Pièces triées par nom : tous les exemplaires d'un nom visible sont exportés.";
+    }
+    return { contenu:contenuSortie, note:noteExport };
+  }
+
+  /** Les pièces cochées en STEP vers un autre outil de WEB·SUITE (js/transfert.js) : WEB_CAO en tire
+      le contour de la carte, WEB_ANTENNA les importe en pièce à l'étape « Autour ». */
+  envoyerVers(cible){
+    window.WebSuiteTransfert.envoyer(cible, () => {
+      const cibles = this.ciblesExport();
+      if(!cibles) return null;
+      const { contenu } = this.stepDesPieces(cibles, $("selRepereExport").value);
+      $("dlgExportPiece").close();
+      return { nom:sanitiserNomFichier($("inputNomFichierExport").value), contenu, type:"model/step", role:"piece" };
+    }, avertir);
+  }
+
   async executerExportPiece(){
     const dlg = $("dlgExportPiece");
     const format = $("selFormatExport").value;
@@ -840,29 +883,9 @@ export class Interface {
     try{
       if(format === "stp"){
         /* Le texte STEP est celui du fichier d'où viennent les pièces, pas du premier fichier ouvert. */
-        const fichierDe = (o) => { while(o.parent && o.parent !== this.vue.modele) o = o.parent; return o; };
-        const fichiers = new Set(piecesCibles.map(fichierDe));
-        let contenuSortie = "";
-
-        if(piecesCibles.length === 1 && repere === "local"){
-          contenuSortie = extraireStepPiece(piecesCibles[0], this.vue.modele);
-        }else{
-          if(fichiers.size > 1)
-            throw new Error("Les pièces viennent de plusieurs fichiers : un STEP ne se tire que d'un seul fichier à la fois (masquez les autres, ou exportez en GLB).");
-          const fichier = [...fichiers][0];
-          if(!fichier.userData.stepTexte) throw new Error("Le texte source STEP n'est pas disponible pour ce fichier.");
-          /* Les pièces affichées suivent l'ordre des occurrences du STEP : on garde les exemplaires
-             visibles, pas tous ceux du même nom. Si l'ordre ne concorde pas (noms différents), repli sur les noms. */
-          const ex = new StepExtractor(fichier.userData.stepTexte), feuilles = ex.feuilles(), pieces = [];
-          fichier.traverse(o => { if(o.isMesh && o.userData.estPiece) pieces.push(o); });
-          const memeOrdre = feuilles.length === pieces.length && feuilles.every((f, i) => !f.nom || f.nom === pieces[i].name);
-          contenuSortie = ex.exportAssemblageFiltre(memeOrdre
-            ? { feuilles:new Set(piecesCibles.map(p => pieces.indexOf(p))) }
-            : piecesCibles.map(p => p.name));
-          if(ex.enTrop > 0) noteExport = ` ${ex.enTrop} pièce${ex.enTrop > 1 ? "s" : ""} masquée${ex.enTrop > 1 ? "s" : ""} incluse${ex.enTrop > 1 ? "s" : ""} : ` +
-            "elles appartiennent à un sous-ensemble répété dont un autre exemplaire est visible (le STEP ne les sépare pas).";
-          else if(!memeOrdre) noteExport = " Pièces triées par nom : tous les exemplaires d'un nom visible sont exportés.";
-        }
+        const r = this.stepDesPieces(piecesCibles, repere);
+        const contenuSortie = r.contenu;
+        noteExport = r.note;
 
         telechargerFichier(contenuSortie, nomFichier, "application/octet-stream");
       }else{
