@@ -357,8 +357,8 @@ try{
 
     <menu>
       <button type="button" class="tb" id="bAnnulerExport">Annuler</button>
-      <button type="button" class="tb" id="bEnvCaoPiece" title="Ouvre l'éditeur PCB de WEB_CAO dans un nouvel onglet : la plus grande face plane des pièces cochées y devient le contour de la carte (STEP)">📤 Vers WEB_CAO</button>
-      <button type="button" class="tb" id="bEnvAntennePiece" title="Ouvre WEB_ANTENNA dans un nouvel onglet : les pièces cochées y entrent à l'étape « Autour » (boîtier, pile ; un corps nommé « ANTENNE … » devient l'antenne)">📤 Vers WEB_ANTENNA</button>
+      <button type="button" class="tb" id="bEnvCaoPiece" data-vers="pcb" title="Ouvre l'éditeur PCB de WEB_CAO dans un nouvel onglet : la plus grande face plane des pièces cochées y devient le contour de la carte (STEP)">Vers WEB_CAO</button>
+      <button type="button" class="tb" id="bEnvAntennePiece" data-vers="antenna" title="Ouvre WEB_ANTENNA dans un nouvel onglet : les pièces cochées y entrent à l'étape « Autour » (boîtier, pile ; un corps nommé « ANTENNE … » devient l'antenne)">Vers WEB_ANTENNA</button>
       <span class="grow"></span>
       <button type="button" class="tb on" id="bValiderExport">💾 Exporter .stp</button>
     </menu>

@@ -57,9 +57,9 @@ try{
     <button id="bExportPiece">Exporter en STEP (.stp)</button>
     <button id="bExportAntenne" title="STEP dont les corps s'appellent « ANTENNE … » : WEB_ANTENNA les met en métal et pose l'origine de la pièce (le point de soudure, Z vers le haut) sur le port">Exporter pour WEB_ANTENNA (antenne, .stp)</button>
     <hr>
-    <button id="bEnvCao" title="Ouvre l'éditeur PCB de WEB_CAO dans un nouvel onglet : la plus grande face plane de la pièce y devient le contour de la carte (découpes et trous ronds compris)">Envoyer vers WEB_CAO (contour de carte)</button>
-    <button id="bEnvAntennePiece" title="Ouvre WEB_ANTENNA dans un nouvel onglet : la pièce y est importée à l'étape « Autour » (boîtier, pile…), sa matière à choisir">Envoyer vers WEB_ANTENNA (pièce, boîtier)</button>
-    <button id="bEnvAntenne" title="Ouvre WEB_ANTENNA dans un nouvel onglet : la pièce y devient l'antenne, en métal, son origine (point de soudure, Z vers le haut) posée sur le port">Envoyer vers WEB_ANTENNA (antenne)</button>
+    <button id="bEnvCao" data-vers="pcb" title="Ouvre l'éditeur PCB de WEB_CAO dans un nouvel onglet : la plus grande face plane de la pièce y devient le contour de la carte (découpes et trous ronds compris)">Envoyer vers WEB_CAO (contour de carte)</button>
+    <button id="bEnvAntennePiece" data-vers="antenna" title="Ouvre WEB_ANTENNA dans un nouvel onglet : la pièce y est importée à l'étape « Autour » (boîtier, pile…), sa matière à choisir">Envoyer vers WEB_ANTENNA (pièce, boîtier)</button>
+    <button id="bEnvAntenne" data-vers="antenna" title="Ouvre WEB_ANTENNA dans un nouvel onglet : la pièce y devient l'antenne, en métal, son origine (point de soudure, Z vers le haut) posée sur le port">Envoyer vers WEB_ANTENNA (antenne)</button>
     <hr>
     <button id="bExport3mf">Exporter en 3MF (impression 3D)</button>
     <button id="bExportObj">Exporter en OBJ</button>
