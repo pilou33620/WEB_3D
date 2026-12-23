@@ -122,13 +122,9 @@ fichiers (`ouvrir/`).
 ### Mises à jour
 
 Au démarrage, sauf `--sans-maj`, `web_3d` cherche une nouvelle version sur GitHub (`git fetch`,
-10 s au plus) et, s'il y en a une, l'applique par `git pull --ff-only` puis redémarre avec les mêmes
-arguments : lancé par `demarrer_WEB_3D` (`WEB_3D_RELANCEUR=1`), il sort avec le code 75 et le script
-reprend l'exécutable de la nouvelle version avant de le relancer ; lancé directement, il se relance
-lui-même (pages à jour, exécutable inchangé jusqu'au prochain `demarrer_WEB_3D`). Un historique réécrit ou divergent est refusé, jamais fusionné. Des fichiers suivis modifiés
-sont mis en réserve (`git stash`) puis réappliqués ; un conflit est signalé et ils restent dans la
-réserve. Sans git, hors ligne ou après un échec, l'outil démarre avec la version actuelle. Sous WEB·SUITE,
-le lanceur fait cette vérification à son démarrage et passe alors `--sans-maj` à l'outil.
+10 s au plus) et l'annonce dans le terminal. Il n'installe rien : c'est le bouton « Mettre à jour » de
+WEB·SUITE, ou `git pull`, qui le fait. Sans git ou hors ligne, l'outil démarre normalement. Sous
+WEB·SUITE, le lanceur fait cette vérification et passe `--sans-maj` à l'outil.
 
 ### Bancs d'essai
 
