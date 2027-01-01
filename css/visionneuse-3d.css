@@ -47,6 +47,17 @@ body{
   display:flex;flex-direction:column;overflow:hidden;
 }
 .mono{font-family:var(--mono)}
+
+/* Safari, surtout sur iPad : un glissé ou un appui long sur la vue sélectionnait
+   le texte de toute la page. Le canevas ne se sélectionne jamais ; au doigt et au
+   stylet (pointer:coarse) la page non plus, car l'appui long y prend le texte voisin.
+   Les champs gardent leur sélection : sans elle, Safari n'y laisse plus taper. */
+canvas{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+@media (pointer:coarse){
+  body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+}
+input,textarea,[contenteditable]:not([contenteditable="false"]){
+  -webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 .grow{flex:1}
 
 /* ---------- en-tête ---------- */
@@ -187,7 +198,7 @@ main{flex:1;display:flex;min-height:0}
 @keyframes clignoteCoupe{from{opacity:.6}to{opacity:1}}
 .cote-coupe{position:absolute;transform:translate(-50%,-50%);background:rgba(15,16,18,.94);border:1px solid var(--blue);
   border-radius:4px;padding:3px 8px;font-family:var(--mono);font-size:12.5px;font-weight:600;color:#fff;
-  box-shadow:0 2px 8px rgba(0,0,0,.6);user-select:none;cursor:pointer;z-index:5;white-space:nowrap;
+  box-shadow:0 2px 8px rgba(0,0,0,.6);-webkit-user-select:none;user-select:none;cursor:pointer;z-index:5;white-space:nowrap;
   transition:background .15s,border-color .15s,transform .15s}
 .cote-coupe:hover{background:var(--blue);border-color:#fff;transform:translate(-50%,-50%) scale(1.06)}
 /* Au-dessus de la pastille « Claude » (pilote.css : fixe, en bas à droite), qui en couvrait le ✕ ;
@@ -206,7 +217,7 @@ main{flex:1;display:flex;min-height:0}
   border:1px solid var(--border2);border-radius:6px;box-shadow:0 4px 18px rgba(0,0,0,.45);font-size:12.5px}
 .fenetre-mesure[hidden]{display:none}
 .fm-tete{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px 6px 12px;
-  border-bottom:1px solid var(--border2);cursor:move;user-select:none;touch-action:none;
+  border-bottom:1px solid var(--border2);cursor:move;-webkit-user-select:none;user-select:none;touch-action:none;
   font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--txt-dim)}
 .fm-tete span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fm-plier{background:none;border:1px solid var(--border2);color:var(--txt);border-radius:3px;
@@ -314,7 +325,7 @@ table.raccourcis td:first-child{width:140px;white-space:nowrap}
 .cote{position:absolute;transform:translate(-50%,-50%);background:rgba(15,16,18,.92);
   border:1px solid var(--yellow);color:var(--yellow);border-radius:4px;padding:3px 9px;
   font-family:var(--mono);font-size:12px;white-space:nowrap;pointer-events:auto;
-  cursor:grab;user-select:none;z-index:10;display:inline-flex;align-items:center;gap:6px;
+  cursor:grab;-webkit-user-select:none;user-select:none;z-index:10;display:inline-flex;align-items:center;gap:6px;
   box-shadow:0 2px 8px rgba(0,0,0,.55);transition:border-color .15s, box-shadow .15s}
 .cote:hover{border-color:#fff;box-shadow:0 0 10px rgba(242,199,68,.4)}
 .cote.glissement{cursor:grabbing;border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 12px rgba(138,240,255,.6)}
@@ -343,7 +354,7 @@ table.raccourcis td:first-child{width:140px;white-space:nowrap}
 
 .cote-cad{position:absolute;transform:translate(-50%,-50%);display:inline-flex;align-items:stretch;
   font-family:var(--mono);font-size:12px;white-space:nowrap;pointer-events:auto;cursor:grab;
-  user-select:none;z-index:10;box-shadow:0 1px 5px rgba(0,0,0,.45);border-radius:2px;
+  -webkit-user-select:none;user-select:none;z-index:10;box-shadow:0 1px 5px rgba(0,0,0,.45);border-radius:2px;
   line-height:1.2;transition:box-shadow .15s}
 .cote-cad:hover{box-shadow:0 0 8px rgba(255,255,255,.5)}
 .cote-cad.glissement{cursor:grabbing;box-shadow:0 0 10px rgba(138,240,255,.85)}
@@ -383,7 +394,7 @@ table.raccourcis td:first-child{width:140px;white-space:nowrap}
 .scroll-export::-webkit-scrollbar{width:6px}
 .scroll-export::-webkit-scrollbar-thumb{background:#3a3e46;border-radius:3px}
 .item-export{display:flex;align-items:center;gap:8px;padding:4px 6px;font-size:12.5px;border-radius:4px;
-  cursor:pointer;user-select:none}
+  cursor:pointer;-webkit-user-select:none;user-select:none}
 .item-export:hover{background:#20242a}
 .item-export input[type=checkbox]{accent-color:var(--blue)}
 .item-export .puce{width:9px;height:9px;border-radius:2px;flex:0 0 9px}

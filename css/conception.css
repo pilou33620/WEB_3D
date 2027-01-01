@@ -39,7 +39,7 @@ button.tb.icone{min-width:30px;justify-content:center;font-size:14px;padding:3px
 #menuFichier{top:100%;left:120px}
 
 /* ---------- ruban ---------- */
-#ruban{display:flex;background:var(--panel);border-bottom:1px solid var(--border);user-select:none;position:relative}
+#ruban{display:flex;background:var(--panel);border-bottom:1px solid var(--border);-webkit-user-select:none;user-select:none;position:relative}
 .atelier{display:flex;flex-direction:column;align-items:center;justify-content:center;width:84px;flex:0 0 84px;
   border-right:1px solid var(--border2);border-top:2px solid var(--blue);gap:1px;padding:4px 0}
 .atelier i{font-style:normal;font-size:20px}
@@ -163,7 +163,7 @@ body.conception .ctr > .fenetre-mesure:not(#fenetreOperation){right:320px;bottom
 
 /* ---------- frise d'historique ---------- */
 #frise{display:flex;align-items:center;gap:6px;padding:5px 12px;background:var(--panel);border-top:1px solid var(--border);
-  user-select:none;min-height:44px}
+  -webkit-user-select:none;user-select:none;min-height:44px}
 #frise .poignee{color:var(--txt-dim)}
 #frise b{font-size:12.5px;margin-right:6px}
 #frise > button{background:none;border:1px solid transparent;color:var(--txt);border-radius:4px;width:26px;height:26px;
@@ -246,7 +246,7 @@ body.conception #accueil{z-index:7;background:var(--bg)}
 #vue3d.esquisse{cursor:crosshair}
 .cote-esquisse{position:absolute;transform:translate(-50%,-50%);z-index:4;background:var(--panel);
   border:1px solid var(--border2);border-radius:3px;padding:0 5px;font-family:var(--mono);font-size:11.5px;
-  color:var(--txt);cursor:pointer;white-space:nowrap;user-select:none}
+  color:var(--txt);cursor:pointer;white-space:nowrap;-webkit-user-select:none;user-select:none}
 .cote-esquisse.texte{transform:translate(-100%,12px)}
 .cote-esquisse.sel{border-color:var(--yellow);color:var(--yellow)}
 .cote-esquisse.pilotee{opacity:.7;font-style:italic}
